@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adham's Shadow Study</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #0D0D0D;
+            color: #FFFFFF;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+        .panel-dark {
+            background-color: #1A1A1A;
+            border: 1px solid #2A2A2A;
+        }
+        .accent-crimson {
+            color: #E53935;
+        }
+        .bg-crimson {
+            background-color: #E53935;
+        }
+        .border-crimson {
+            border-color: #E53935;
+        }
+        .glow-crimson {
+            box-shadow: 0 0 15px rgba(229, 57, 245, 0.2);
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0D0D0D;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #E53935;
+        }
+    </style>
+</head>
+<body class="h-screen flex overflow-hidden">
+
+    <div id="auth-overlay" class="fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4">
+        <div class="panel-dark p-8 rounded-2xl max-w-md w-full text-center space-y-6 border border-neutral-800 glow-crimson">
+            <div class="flex flex-col items-center">
+                <i class="fa-solid fa-khanda text-4xl accent-crimson animate-pulse mb-3"></i>
+                <h1 class="text-2xl font-black tracking-wider uppercase">Adham's Shadow Study</h1>
+                <p class="text-neutral-400 text-xs mt-1">Enter the Academic Guild to track your progress</p>
+            </div>
+            
+            <div class="space-y-4 pt-4">
+                <div class="text-left">
+                    <label class="text-xs font-mono text-neutral-400 block mb-1.5">Choose Guild Nickname:</label>
+                    <input type="text" id="auth-nickname" placeholder="e.g., ShadowSlayer" class="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-crimson text-white">
+                </div>
+
+                <button onclick="handleGoogleSignInMock()" class="w-full bg-white hover:bg-neutral-200 text-black font-bold py-3 px-4 rounded-xl transition flex items-center justify-center gap-3 text-sm">
+                    <img src="https://www.google.com/favicon.ico" class="w-4 h-4" alt="Google">
+                    Sign in with Google Account
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <aside class="w-64 panel-dark flex flex-col justify-between border-r border-neutral-800">
+        <div class="p-6">
+            <div class="flex items-center gap-3 mb-8">
+                <i class="fa-solid fa-khanda text-2xl accent-crimson animate-pulse"></i>
+                <span class="text-sm font-black tracking-wider uppercase">Adham's Shadow <span class="accent-crimson">Study</span></span>
+            </div>
+            
+            <nav class="space-y-2" id="sidebar-nav">
+                <button onclick="switchTab('dashboard')" id="nav-dashboard" class="w-full flex items-center gap-4 px-4 py-3 rounded-xl bg-neutral-800 border-l-4 border-crimson text-white transition text-left">
+                    <i class="fa-solid fa-gauge-high"></i> Dashboard
+                </button>
+                <button onclick="switchTab('subjects')" id="nav-subjects" class="w-full flex items-center gap-4 px-4 py-3 rounded-xl text-neutral-400 hover:bg-neutral-800 hover:text-white transition text-left">
+                    <i class="fa-solid fa-book"></i> Subjects
+                </button>
+                <button onclick="switchTab('calendar')" id="nav-calendar" class="w-full flex items-center gap-4 px-4 py-3 rounded-xl text-neutral-400 hover:bg-neutral-800 hover:text-white transition text-left">
+                    <i class="fa-solid fa-calendar-days"></i> Calendar
+                </button>
+                <button onclick="switchTab('focus')" id="nav-focus" class="w-full flex items-center gap-4 px-4 py-3 rounded-xl text-neutral-400 hover:bg-neutral-800 hover:text-white transition text-left">
+                    <i class="fa-solid fa-hourglass-half"></i> Focus Mode
+                </button>
+                <button onclick="switchTab('achievements')" id="nav-achievements" class="w-full flex items-center gap-4 px-4 py-3 rounded-xl text-neutral-400 hover:bg-neutral-800 hover:text-white transition text-left">
+                    <i class="fa-solid fa-trophy"></i> Achievements
+                </button>
+            </nav>
+        </div>
+
+        <div class="p-4 border-t border-neutral-800 bg-neutral-900/50">
+            <div class="flex items-center gap-3 mb-2">
+                <div class="w-10 h-10 rounded-full bg-neutral-700 flex items-center justify-center border border-crimson">
+                    <i class="fa-solid fa-user-ninja text-white"></i>
+                </div>
+                <div>
+                    <h4 class="text-sm font-bold id-display-name">User</h4>
+                    <p class="text-xs text-neutral-400 font-mono">LVL <span id="sidebar-lvl">1</span> Recruit</p>
+                </div>
+            </div>
+            <div class="w-full bg-neutral-800 h-1.5 rounded-full overflow-hidden">
+                <div id="sidebar-xp-bar" class="bg-crimson h-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+        </div>
+    </aside>
+
+    <div class="flex-1 overflow-y-auto p-8 space-y-8">
+        
+        <header class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-neutral-900/30 p-6 rounded-2xl border border-neutral-800/50">
+            <div>
+                <h1 class="text-3xl font-extrabold tracking-tight">Good Evening, <span class="id-display-name text-crimson">User</span> 👋</h1>
+                <p class="text-neutral-400 text-sm mt-1">Ready to conquer tonight's study queue?</p>
+            </div>
+            
+            <div class="panel-dark p-4 rounded-xl flex items-center gap-4 min-w-[280px] glow-crimson">
+                <div class="bg-crimson/10 text-crimson w-12 h-12 rounded-lg flex flex-col items-center justify-center font-black border border-crimson/30">
+                    <span class="text-xs font-normal">LVL</span>
+                    <span id="player-level" class="text-lg -mt-1">1</span>
+                </div>
+                <div class="flex-1">
+                    <div class="flex justify-between text-xs font-mono mb-1 text-neutral-400">
+                        <span>XP PROGRESS</span>
+                        <span id="xp-text">0 / 1000</span>
+                    </div>
+                    <div class="w-full bg-neutral-900 h-2 rounded-full overflow-hidden">
+                        <div id="main-xp-bar" class="bg-crimson h-full transition-all duration-500" style="width: 0%;"></div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main id="view-dashboard" class="tab-view space-y-8">
+            <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="panel-dark p-5 rounded-2xl">
+                    <p class="text-xs font-semibold tracking-wider text-neutral-400 uppercase">Task Goals</p>
+                    <h3 class="text-2xl font-black mt-2" id="goal-pct">0%</h3>
+                    <div class="w-full bg-neutral-800 h-1.5 rounded-full mt-3 overflow-hidden">
+                        <div id="goal-bar" class="bg-crimson h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div class="panel-dark p-5 rounded-2xl">
+                    <p class="text-xs font-semibold tracking-wider text-neutral-400 uppercase">Total Syllabus Completion</p>
+                    <h3 class="text-2xl font-black mt-2 text-blue-400" id="total-syllabus-pct">0%</h3>
+                    <div class="w-full bg-neutral-800 h-1.5 rounded-full mt-3 overflow-hidden">
+                        <div id="total-syllabus-bar" class="bg-blue-500 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div class="panel-dark p-5 rounded-2xl">
+                    <p class="text-xs font-semibold tracking-wider text-neutral-400 uppercase">Current Streak</p>
+                    <h3 class="text-2xl font-black mt-2 text-orange-500">🔥 1 Day</h3>
+                    <p class="text-xs text-neutral-500 mt-2 font-mono">Fresh campaign started</p>
+                </div>
+                <div class="panel-dark p-5 rounded-2xl border-l-4 border-crimson">
+                    <p class="text-xs font-semibold tracking-wider text-neutral-400 uppercase">Upcoming Boss (Exam)</p>
+                    <h3 class="text-lg font-bold mt-2 truncate">SSC Physics</h3>
+                    <p class="text-xs font-mono text-neutral-400 mt-1"><i class="fa-solid fa-skull text-xs accent-crimson mr-1"></i> 12 Days Left</p>
+                </div>
+            </section>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2 space-y-8">
+                    <div class="panel-dark p-6 rounded-2xl">
+                        <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
+                            <h2 class="text-lg font-bold uppercase tracking-wider flex items-center gap-2">
+                                <i class="fa-solid fa-hourglass-start accent-crimson"></i> Chrono Focus
+                            </h2>
+                            
+                            <div class="flex items-center gap-4">
+                                <div class="flex items-center gap-2 bg-neutral-900 px-3 py-1.5 rounded-xl border border-neutral-800">
+                                    <label for="timer-custom-input" class="text-xs font-mono text-neutral-400">Study:</label>
+                                    <input type="number" id="timer-custom-input" value="25" min="1" max="180" onchange="setCustomConfigurations()" class="w-10 bg-transparent text-white text-sm font-bold font-mono focus:outline-none text-center">
+                                    <span class="text-xs text-neutral-500">m</span>
+                                </div>
+                                <div class="flex items-center gap-2 bg-neutral-900 px-3 py-1.5 rounded-xl border border-neutral-800">
+                                    <label for="rest-custom-input" class="text-xs font-mono text-neutral-400">Rest:</label>
+                                    <input type="number" id="rest-custom-input" value="5" min="1" max="60" onchange="setCustomConfigurations()" class="w-10 bg-transparent text-white text-sm font-bold font-mono focus:outline-none text-center">
+                                    <span class="text-xs text-neutral-500">m</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col items-center py-6">
+                            <span id="timer-status" class="px-4 py-1 rounded-full text-xs bg-crimson/10 border border-crimson/30 accent-crimson tracking-widest font-mono uppercase mb-3">Focus Session</span>
+                            <div id="timer-display" class="text-7xl font-mono font-black tracking-tight mb-6 select-none bg-neutral-900/50 px-8 py-4 rounded-2xl border border-neutral-800">
+                                25:00
+                            </div>
+                            <div class="flex gap-4">
+                                <button id="btn-timer-start" onclick="toggleTimer()" class="bg-crimson hover:bg-red-700 text-white font-bold px-6 py-2.5 rounded-xl transition flex items-center gap-2">
+                                    <i class="fa-solid fa-play text-xs"></i> Start
+                                </button>
+                                <button onclick="resetTimer()" class="bg-neutral-800 border border-neutral-700 hover:bg-neutral-700 text-neutral-300 font-bold px-6 py-2.5 rounded-xl transition">
+                                    <i class="fa-solid fa-rotate-left mr-1"></i> Reset
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-dark p-6 rounded-2xl flex flex-col h-[400px]">
+                    <h2 class="text-lg font-bold uppercase tracking-wider mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-scroll accent-crimson"></i> Active Bounty Board
+                    </h2>
+                    <div class="flex gap-2 mb-4">
+                        <input type="text" id="task-input" placeholder="Accept new quest..." class="flex-1 bg-neutral-900 border border-neutral-800 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-crimson text-white">
+                        <button onclick="addTask()" class="bg-crimson hover:bg-red-700 text-white p-2.5 rounded-xl transition"><i class="fa-solid fa-plus"></i></button>
+                    </div>
+                    <div id="task-list" class="flex-1 overflow-y-auto space-y-2.5 pr-1"></div>
+                </div>
+            </div>
+        </main>
+
+        <main id="view-subjects" class="tab-view hidden space-y-6">
+            <div class="flex justify-between items-center bg-neutral-900/40 p-6 rounded-2xl border border-neutral-800">
+                <div>
+                    <h2 class="text-2xl font-black tracking-wide uppercase"><i class="fa-solid fa-book text-crimson mr-2"></i> Subject Codex</h2>
+                    <p class="text-xs text-neutral-400 mt-1">Track comprehensive SSC syllabus progress metrics</p>
+                </div>
+                <div class="text-right bg-neutral-900 px-4 py-2 rounded-xl border border-neutral-800">
+                    <span class="text-xs font-mono text-neutral-400 uppercase block">Total Efficiency</span>
+                    <span id="subject-performance-summary" class="text-xl font-black text-blue-400">0% Done</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="subject-cards-grid">
+                </div>
+        </main>
+
+        <main id="view-subject-detail" class="tab-view hidden space-y-6">
+            <div class="flex items-center gap-4">
+                <button onclick="switchTab('subjects')" class="bg-neutral-800 border border-neutral-700 text-white px-4 py-2 rounded-xl text-xs font-bold hover:bg-neutral-700 transition">
+                    <i class="fa-solid fa-arrow-left mr-2"></i> Back to Codex
+                </button>
+                <h2 id="detail-subject-title" class="text-2xl font-black tracking-wide uppercase text-white">Subject Detail</h2>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2 panel-dark p-6 rounded-2xl space-y-4">
+                    <h3 class="text-md font-bold uppercase tracking-wider flex items-center gap-2 text-neutral-300">
+                        <i class="fa-solid fa-list-check text-crimson"></i> Unlimited Sub-Subjects / Chapters
+                    </h3>
+                    
+                    <div class="flex gap-2">
+                        <input type="text" id="sub-subject-input" placeholder="Enter chapter name or target milestone..." class="flex-1 bg-neutral-900 border border-neutral-800 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-crimson text-white">
+                        <button onclick="addSubSubject()" class="bg-crimson hover:bg-red-700 text-white font-bold px-4 py-2 rounded-xl text-sm transition whitespace-nowrap">
+                            <i class="fa-solid fa-plus mr-1"></i> Add Chapter
+                        </button>
+                    </div>
+
+                    <div id="sub-subject-list" class="space-y-3 pt-2">
+                        </div>
+                </div>
+
+                <div class="panel-dark p-6 rounded-2xl h-fit space-y-4">
+                    <h3 class="text-md font-bold uppercase tracking-wider text-neutral-300">Performance Index</h3>
+                    <div class="bg-neutral-900 p-6 rounded-xl border border-neutral-800 text-center">
+                        <span class="text-xs text-neutral-400 font-mono block mb-1">COMPLETION STATUS</span>
+                        <h2 id="detail-subject-pct" class="text-5xl font-black text-crimson">0%</h2>
+                        <div class="w-full bg-neutral-800 h-2 rounded-full mt-4 overflow-hidden">
+                            <div id="detail-subject-bar" class="bg-crimson h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <main id="view-calendar" class="tab-view hidden space-y-6">
+            <h2 class="text-2xl font-black tracking-wide uppercase"><i class="fa-solid fa-calendar-days text-crimson mr-2"></i> Quest Log Timeline</h2>
+            <p class="text-neutral-400">Log entries will populate dynamically.</p>
+        </main>
+
+        <main id="view-focus" class="tab-view hidden text-center py-12 space-y-6">
+            <h2 class="text-4xl font-black tracking-widest text-neutral-400 uppercase">Focus Realm Engaged</h2>
+            <div class="inline-block panel-dark p-12 rounded-3xl glow-crimson">
+                <div id="focus-mirror-timer" class="text-8xl font-mono font-black mb-4">25:00</div>
+                <button onclick="switchTab('dashboard')" class="text-xs tracking-widest text-crimson uppercase font-bold border border-crimson/30 px-4 py-2 rounded-xl hover:bg-crimson/10 transition">Exit Focus Mode</button>
+            </div>
+        </main>
+
+        <main id="view-achievements" class="tab-view hidden space-y-6">
+            <h2 class="text-2xl font-black tracking-wide uppercase"><i class="fa-solid fa-trophy text-crimson mr-2"></i> Earned Badges</h2>
+            <p class="text-neutral-400">No achievements unlocked yet.</p>
+        </main>
+    </div>
+
+    <script>
+        // Core persistent state model
+        let appState = {
+            nickname: "Adham",
+            playerXP: 0,
+            playerLevel: 1,
+            isAuthCompleted: false,
+            tasks: [],
+            subjects: [
+                { id: "b1", name: "Bangla 1st Paper", subs: [] },
+                { id: "b2", name: "Bangla 2nd Paper", subs: [] },
+                { id: "e1", name: "English 1st Paper", subs: [] },
+                { id: "e2", name: "English 2nd Paper", subs: [] },
+                { id: "gm", name: "General Math", subs: [] },
+                { id: "ict", name: "Information and Communication Technology", subs: [] },
+                { id: "is", name: "Islamic Studies", subs: [] },
+                { id: "bgs", name: "Bangladesh and Global Studies", subs: [] },
+                { id: "phy", name: "Physics", subs: [] },
+                { id: "chm", name: "Chemistry", subs: [] },
+                { id: "bio", name: "Biology", subs: [] },
+                { id: "hm", name: "Higher Math", subs: [] }
+            ]
+        };
+
+        let currentActiveSubjectId = null;
+
+        // Initialize state configuration from local storage if available
+        function loadStateFromStorage() {
+            const savedData = localStorage.getItem("adham_shadow_study_data");
+            if (savedData) {
+                try {
+                    appState = JSON.parse(savedData);
+                } catch(e) {
+                    console.error("Data error encountered, re-initializing states.", e);
+                }
+            }
+        }
+
+        function saveStateToStorage() {
+            localStorage.setItem("adham_shadow_study_data", JSON.stringify(appState));
+        }
+
+        // Authentication Controller
+        function handleGoogleSignInMock() {
+            const inputField = document.getElementById('auth-nickname');
+            if(inputField.value.trim() !== "") {
+                appState.nickname = inputField.value.trim();
+            }
+            appState.isAuthCompleted = true;
+            saveStateToStorage();
+            applyProfileConfigurations();
+        }
+
+        function applyProfileConfigurations() {
+            if(appState.isAuthCompleted) {
+                document.getElementById('auth-overlay').classList.add('hidden');
+            }
+            document.querySelectorAll('.id-display-name').forEach(el => {
+                el.innerText = appState.nickname;
+            });
+            updateRPGUI();
+            renderTasks();
+            renderSubjectsGrid();
+            calculateGlobalSyllabusPercentage();
+        }
+
+        // View tabs navigator switching block
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-view').forEach(view => view.classList.add('hidden'));
+            document.getElementById(`view-${tabId}`).classList.remove('hidden');
+            
+            document.querySelectorAll('#sidebar-nav button').forEach(btn => {
+                btn.className = "w-full flex items-center gap-4 px-4 py-3 rounded-xl text-neutral-400 hover:bg-neutral-800 hover:text-white transition text-left";
+            });
+            const mainNavBtn = document.getElementById(`nav-${tabId}`);
+            if(mainNavBtn) {
+                mainNavBtn.className = "w-full flex items-center gap-4 px-4 py-3 rounded-xl bg-neutral-800 border-l-4 border-crimson text-white transition text-left";
+            }
+        }
+
+        // Subject Codex Processing Logic Loops
+        function calculateSubjectPct(subject) {
+            if(!subject.subs || subject.subs.length === 0) return 0;
+            const completedCount = subject.subs.filter(s => s.completed).length;
+            return Math.round((completedCount / subject.subs.length) * 100);
+        }
+
+        function calculateGlobalSyllabusPercentage() {
+            let totalChapters = 0;
+            let totalCompleted = 0;
+            
+            appState.subjects.forEach(sub => {
+                totalChapters += sub.subs.length;
+                totalCompleted += sub.subs.filter(s => s.completed).length;
+            });
+
+            const totalPct = totalChapters > 0 ? Math.round((totalCompleted / totalChapters) * 100) : 0;
+            
+            document.getElementById('total-syllabus-pct').innerText = `${totalPct}%`;
+            document.getElementById('total-syllabus-bar').style.width = `${totalPct}%`;
+            document.getElementById('subject-performance-summary').innerText = `${totalPct}% Done`;
+        }
+
+        function renderSubjectsGrid() {
+            const grid = document.getElementById('subject-cards-grid');
+            grid.innerHTML = '';
+
+            appState.subjects.forEach(sub => {
+                const subPct = calculateSubjectPct(sub);
+                const card = document.createElement('div');
+                card.className = "panel-dark p-5 rounded-2xl border-t-2 border-crimson flex flex-col justify-between space-y-4";
+                
+                card.innerHTML = `
+                    <div>
+                        <div class="flex justify-between items-start">
+                            <h3 class="font-bold text-md text-white tracking-wide truncate pr-2">${sub.name}</h3>
+                            <span class="text-xs font-mono bg-crimson/10 text-crimson px-2 py-0.5 rounded whitespace-nowrap">${subPct}% Done</span>
+                        </div>
+                        <p class="text-xs text-neutral-400 mt-1">${sub.subs.length} Custom Chapters Added</p>
+                        <div class="w-full bg-neutral-900 h-1 rounded-full mt-3 overflow-hidden">
+                            <div class="bg-crimson h-full" style="width: ${subPct}%"></div>
+                        </div>
+                    </div>
+                    <button onclick="openSubjectDetail('${sub.id}')" class="w-full bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-xs py-2 rounded-xl font-medium transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-folder-open text-xs"></i> Manage Sub-Subjects
+                    </button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function openSubjectDetail(subjectId) {
+            currentActiveSubjectId = subjectId;
+            const subject = appState.subjects.find(s => s.id === subjectId);
+            if(!subject) return;
+
+            document.getElementById('detail-subject-title').innerText = subject.name;
+            switchTab('subject-detail');
+            renderSubSubjectList();
+        }
+
+        function renderSubSubjectList() {
+            const subject = appState.subjects.find(s => s.id === currentActiveSubjectId);
+            if(!subject) return;
+
+            const listContainer = document.getElementById('sub-subject-list');
+            listContainer.innerHTML = '';
+
+            const subPct = calculateSubjectPct(subject);
+            document.getElementById('detail-subject-pct').innerText = `${subPct}%`;
+            document.getElementById('detail-subject-bar').style.width = `${subPct}%`;
+
+            if(subject.subs.length === 0) {
+                listContainer.innerHTML = `<p class="text-xs text-neutral-500 italic py-4">No custom sub-subjects added yet. Add items below to map your syllabus details!</p>`;
+                return;
+            }
+
+            subject.subs.forEach(subItem => {
+                const itemRow = document.createElement('div');
+                itemRow.className = `flex items-center justify-between p-3 rounded-xl border transition ${subItem.completed ? 'bg-neutral-900/30 border-neutral-800 opacity-60' : 'bg-neutral-900 border-neutral-800'}`;
+                
+                itemRow.innerHTML = `
+                    <div class="flex items-center gap-3 flex-1 cursor-pointer" onclick="toggleSubSubjectCompletion('${subItem.id}')">
+                        <div class="w-5 h-5 rounded flex items-center justify-center border transition ${subItem.completed ? 'bg-crimson border-crimson text-white' : 'border-neutral-600 text-transparent'}">
+                            <i class="fa-solid fa-check text-xs"></i>
+                        </div>
+                        <span class="text-sm ${subItem.completed ? 'line-through text-neutral-500' : 'text-neutral-200'}">${subItem.title}</span>
+                    </div>
+                    <button onclick="deleteSubSubject('${subItem.id}')" class="text-neutral-600 hover:text-red-400 p-1 transition"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                `;
+                listContainer.appendChild(itemRow);
+            });
+        }
+
+        function addSubSubject() {
+            const input = document.getElementById('sub-subject-input');
+            if(!input.value.trim() || !currentActiveSubjectId) return;
+
+            const subject = appState.subjects.find(s => s.id === currentActiveSubjectId);
+            if(subject) {
+                subject.subs.push({
+                    id: "sub_" + Date.now(),
+                    title: input.value.trim(),
+                    completed: false
+                });
+                input.value = '';
+                saveStateToStorage();
+                renderSubSubjectList();
+                renderSubjectsGrid();
+                calculateGlobalSyllabusPercentage();
+            }
+        }
+
+        function toggleSubSubjectCompletion(subId) {
+            const subject = appState.subjects.find(s => s.id === currentActiveSubjectId);
+            if(subject) {
+                const subItem = subject.subs.find(s => s.id === subId);
+                if(subItem) {
+                    subItem.completed = !subItem.completed;
+                    if(subItem.completed) addXP(100); // Gain XP for completing custom sub chapters
+                    saveStateToStorage();
+                    renderSubSubjectList();
+                    renderSubjectsGrid();
+                    calculateGlobalSyllabusPercentage();
+                }
+            }
+        }
+
+        function deleteSubSubject(subId) {
+            const subject = appState.subjects.find(s => s.id === currentActiveSubjectId);
+            if(subject) {
+                subject.subs = subject.subs.filter(s => s.id !== subId);
+                saveStateToStorage();
+                renderSubSubjectList();
+                renderSubjectsGrid();
+                calculateGlobalSyllabusPercentage();
+            }
+        }
+
+        // Synthesized Audio Context Alert Engine
+        function playCompletionSound() {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                let osc1 = audioCtx.createOscillator();
+                let gain1 = audioCtx.createGain();
+                osc1.type = 'sine';
+                osc1.frequency.setValueAtTime(587.33, audioCtx.currentTime);
+                gain1.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gain1.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+                osc1.connect(gain1);
+                gain1.connect(audioCtx.destination);
+                osc1.start(); osc1.stop(audioCtx.currentTime + 0.4);
+
+                setTimeout(() => {
+                    let osc2 = audioCtx.createOscillator();
+                    let gain2 = audioCtx.createGain();
+                    osc2.type = 'sine';
+                    osc2.frequency.setValueAtTime(880.00, audioCtx.currentTime);
+                    gain2.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                    gain2.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.6);
+                    osc2.connect(gain2); gain2.connect(audioCtx.destination);
+                    osc2.start(); osc2.stop(audioCtx.currentTime + 0.6);
+                }, 150);
+            } catch(e) { console.log("Audio node output blocked.", e); }
+        }
+
+        // Pomodoro Clock Engine Components
+        let timerInterval = null;
+        let isTimerRunning = false;
+        let isRestMode = false;
+        let timerSecondsLeft = 25 * 60;
+
+        function setCustomConfigurations() {
+            if (isTimerRunning) toggleTimer();
+            const studyMins = parseInt(document.getElementById('timer-custom-input').value) || 25;
+            const restMins = parseInt(document.getElementById('rest-custom-input').value) || 5;
+            timerSecondsLeft = (!isRestMode ? studyMins : restMins) * 60;
+            updateTimerDisplay();
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(timerSecondsLeft / 60).toString().padStart(2, '0');
+            const secs = (timerSecondsLeft % 60).toString().padStart(2, '0');
+            const formatted = `${mins}:${secs}`;
+            document.getElementById('timer-display').innerText = formatted;
+            document.getElementById('focus-mirror-timer').innerText = formatted;
+        }
+
+        function toggleTimer() {
+            const btn = document.getElementById('btn-timer-start');
+            if (isTimerRunning) {
+                clearInterval(timerInterval);
+                isTimerRunning = false;
+                btn.innerHTML = `<i class="fa-solid fa-play text-xs"></i> Start`;
+                btn.className = "bg-crimson hover:bg-red-700 text-white font-bold px-6 py-2.5 rounded-xl transition flex items-center gap-2";
+            } else {
+                isTimerRunning = true;
+                btn.innerHTML = `<i class="fa-solid fa-pause text-xs"></i> Pause`;
+                btn.className = "bg-amber-600 hover:bg-amber-700 text-white font-bold px-6 py-2.5 rounded-xl transition flex items-center gap-2";
+                
+                timerInterval = setInterval(() => {
+                    if (timerSecondsLeft > 0) {
+                        timerSecondsLeft--;
+                        updateTimerDisplay();
+                    } else {
+                        clearInterval(timerInterval);
+                        isTimerRunning = false;
+                        playCompletionSound();
+                        
+                        if (!isRestMode) {
+                            alert("Focus block completed! Claiming 200 XP bounty.");
+                            addXP(200);
+                            isRestMode = true;
+                            document.getElementById('timer-status').innerText = "Rest Session";
+                            document.getElementById('timer-status').className = "px-4 py-1 rounded-full text-xs bg-emerald-900/20 border border-emerald-600/30 text-emerald-400 tracking-widest font-mono uppercase mb-3";
+                        } else {
+                            alert("Rest completed! Return to active quests.");
+                            isRestMode = false;
+                            document.getElementById('timer-status').innerText = "Focus Session";
+                            document.getElementById('timer-status').className = "px-4 py-1 rounded-full text-xs bg-crimson/10 border border-crimson/30 accent-crimson tracking-widest font-mono uppercase mb-3";
+                        }
+                        resetTimer();
+                    }
+                }, 1000);
+            }
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            const studyMins = parseInt(document.getElementById('timer-custom-input').value) || 25;
+            const restMins = parseInt(document.getElementById('rest-custom-input').value) || 5;
+            timerSecondsLeft = (!isRestMode ? studyMins : restMins) * 60;
+            updateTimerDisplay();
+            const btn = document.getElementById('btn-timer-start');
+            btn.innerHTML = `<i class="fa-solid fa-play text-xs"></i> Start`;
+            btn.className = "bg-crimson hover:bg-red-700 text-white font-bold px-6 py-2.5 rounded-xl transition flex items-center gap-2";
+        }
+
+        // RPG Leveling/Progress Operations
+        function addXP(amount) {
+            appState.playerXP += amount;
+            const xpPerLevel = 1000;
+            if (appState.playerXP >= xpPerLevel) {
+                appState.playerXP -= xpPerLevel;
+                appState.playerLevel++;
+                alert(`🎉 LEVEL UP! Level ${appState.playerLevel} attained, Commander!`);
+            }
+            saveStateToStorage();
+            updateRPGUI();
+        }
+
+        function updateRPGUI() {
+            const xpPerLevel = 1000;
+            document.getElementById('player-level').innerText = appState.playerLevel;
+            document.getElementById('sidebar-lvl').innerText = appState.playerLevel;
+            document.getElementById('xp-text').innerText = `${appState.playerXP} / ${xpPerLevel}`;
+            
+            const pct = (appState.playerXP / xpPerLevel) * 100;
+            document.getElementById('main-xp-bar').style.width = `${pct}%`;
+            document.getElementById('sidebar-xp-bar').style.width = `${pct}%`;
+        }
+
+        // Dashboard Bounty Board Panel Logic
+        function renderTasks() {
+            const container = document.getElementById('task-list');
+            container.innerHTML = '';
+            
+            if(appState.tasks.length > 0) {
+                const finished = appState.tasks.filter(t => t.completed).length;
+                const progressPct = Math.round((finished / appState.tasks.length) * 100);
+                document.getElementById('goal-pct').innerText = `${progressPct}%`;
+                document.getElementById('goal-bar').style.width = `${progressPct}%`;
+            } else {
+                document.getElementById('goal-pct').innerText = '0%';
+                document.getElementById('goal-bar').style.width = '0%';
+            }
+
+            appState.tasks.forEach(task => {
+                const wrapper = document.createElement('div');
+                wrapper.className = `flex items-center justify-between p-3 rounded-xl border transition ${task.completed ? 'bg-neutral-900/30 border-neutral-800 opacity-60' : 'bg-neutral-900 border-neutral-800 hover:border-neutral-700'}`;
+                
+                wrapper.innerHTML = `
+                    <div class="flex items-center gap-3 flex-1 cursor-pointer" onclick="toggleTaskCompletion(${task.id})">
+                        <div class="w-5 h-5 rounded flex items-center justify-center border transition ${task.completed ? 'bg-crimson border-crimson text-white' : 'border-neutral-600 text-transparent'}">
+                            <i class="fa-solid fa-check text-xs"></i>
+                        </div>
+                        <span class="text-sm ${task.completed ? 'line-through text-neutral-500' : 'text-neutral-200'}">${task.text}</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="text-[10px] font-mono text-crimson bg-crimson/5 border border-crimson/20 px-2 py-0.5 rounded">+${task.xpReward} XP</span>
+                        <button onclick="deleteTask(${task.id})" class="text-neutral-600 hover:text-neutral-400 p-1 transition"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                    </div>
+                `;
+                container.appendChild(wrapper);
+            });
+        }
+
+        function addTask() {
+            const input = document.getElementById('task-input');
+            if (!input.value.trim()) return;
+            appState.tasks.push({
+                id: Date.now(),
+                text: input.value.trim(),
+                completed: false,
+                xpReward: 150
+            });
+            input.value = '';
+            saveStateToStorage();
+            renderTasks();
+        }
+
+        function toggleTaskCompletion(id) {
+            appState.tasks = appState.tasks.map(t => {
+                if (t.id === id) {
+                    if(!t.completed) addXP(t.xpReward);
+                    return { ...t, completed: !t.completed };
+                }
+                return t;
+            });
+            saveStateToStorage();
+            renderTasks();
+        }
+
+        function deleteTask(id) {
+            appState.tasks = appState.tasks.filter(t => t.id !== id);
+            saveStateToStorage();
+            renderTasks();
+        }
+
+        // Run application setup routines on page execution
+        loadStateFromStorage();
+        updateTimerDisplay();
+        applyProfileConfigurations();
+    </script>
+</body>
+</html>
